@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Leaf } from 'lucide-react';
+import { Leaf, Home } from 'lucide-react';
 import { Button } from './ui/button';
 
 export default function Header() {
@@ -12,7 +12,10 @@ export default function Header() {
         </Link>
         <nav className="flex items-center gap-4">
           <Button variant="ghost" asChild>
-            <Link href="/">Farmer Dashboard</Link>
+            <Link href="/">
+              <Home className="h-4 w-4" />
+              <span>Farmer Dashboard</span>
+            </Link>
           </Button>
           <Button variant="ghost" asChild>
             <Link href="/ussd-sim">USSD Sim</Link>
