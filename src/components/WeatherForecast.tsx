@@ -3,19 +3,23 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sun, Cloudy, CloudRain, Thermometer } from 'lucide-react';
 
+const fahrenheitToCelsius = (fahrenheit: number) => {
+    return Math.round((fahrenheit - 32) * 5 / 9);
+};
+
 const weatherData = {
   current: {
     location: 'Sunnyvale Farms, CA',
-    temp: 72,
+    temp: fahrenheitToCelsius(72),
     condition: 'Sunny',
     icon: <Sun className="h-12 w-12 text-yellow-500" />,
   },
   forecast: [
-    { day: 'Mon', temp: 75, condition: 'Sunny', icon: <Sun className="h-6 w-6 text-yellow-500" /> },
-    { day: 'Tue', temp: 73, condition: 'Cloudy', icon: <Cloudy className="h-6 w-6 text-gray-500" /> },
-    { day: 'Wed', temp: 68, condition: 'Rainy', icon: <CloudRain className="h-6 w-6 text-blue-500" /> },
-    { day: 'Thu', temp: 70, condition: 'Cloudy', icon: <Cloudy className="h-6 w-6 text-gray-500" /> },
-    { day: 'Fri', temp: 76, condition: 'Sunny', icon: <Sun className="h-6 w-6 text-yellow-500" /> },
+    { day: 'Mon', temp: fahrenheitToCelsius(75), condition: 'Sunny', icon: <Sun className="h-6 w-6 text-yellow-500" /> },
+    { day: 'Tue', temp: fahrenheitToCelsius(73), condition: 'Cloudy', icon: <Cloudy className="h-6 w-6 text-gray-500" /> },
+    { day: 'Wed', temp: fahrenheitToCelsius(68), condition: 'Rainy', icon: <CloudRain className="h-6 w-6 text-blue-500" /> },
+    { day: 'Thu', temp: fahrenheitToCelsius(70), condition: 'Cloudy', icon: <Cloudy className="h-6 w-6 text-gray-500" /> },
+    { day: 'Fri', temp: fahrenheitToCelsius(76), condition: 'Sunny', icon: <Sun className="h-6 w-6 text-yellow-500" /> },
   ],
 };
 
@@ -37,7 +41,7 @@ export default function WeatherForecast() {
             <div className="flex items-center gap-4">
               {weatherData.current.icon}
               <div>
-                <p className="text-5xl font-bold">{weatherData.current.temp}°F</p>
+                <p className="text-5xl font-bold">{weatherData.current.temp}°C</p>
                 <p className="text-muted-foreground">{weatherData.current.condition}</p>
               </div>
             </div>
@@ -47,7 +51,7 @@ export default function WeatherForecast() {
               <div key={day.day} className="flex flex-col items-center gap-2">
                 <p className="font-semibold">{day.day}</p>
                 {day.icon}
-                <p className="text-sm">{day.temp}°F</p>
+                <p className="text-sm">{day.temp}°C</p>
               </div>
             ))}
           </div>
