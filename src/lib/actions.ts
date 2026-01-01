@@ -4,8 +4,9 @@ import { z } from 'zod';
 import { createHash } from 'crypto';
 import { redirect } from 'next/navigation';
 import { appDb } from './db';
-import type { LogEntry, Farmer } from './types';
+import type { LogEntry, Farmer, PlantDiagnosis } from './types';
 import { analyzeBatchHistory } from '@/ai/flows/analyze-batch-history';
+import { diagnosePlant } from '@/ai/flows/diagnose-plant-flow';
 import { getAuth } from 'firebase-admin/auth';
 import { adminApp } from '@/firebase/admin';
 import { revalidatePath } from 'next/cache';
@@ -188,4 +189,23 @@ export async function getCurrentFarmer(): Promise<Farmer | null> {
         console.error('Failed to get current farmer:', error);
         return null;
     }
+}
+
+export async function getPlantDiagnosis(
+  photoDataUri: string
+): Promise<{ diagnosis?: PlantDiagnosis | null; error?: string }> {
+  if (!photoDataUri) {
+    return { error: 'No photo provided.' };
+  }
+
+  try {
+    const result = await diagnosePlant({
+      photoDataUri,
+      description: 'A photo of a plant that may have a disease.',
+    });
+    return { diagnosis: result };
+  } catch (error: any) {
+    console.error('Error getting plant diagnosis:', error);
+    return { error: error.message || 'Failed to get diagnosis from AI.' };
+  }
 }

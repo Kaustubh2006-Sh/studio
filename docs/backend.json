@@ -116,6 +116,45 @@
         "name",
         "registrationDate"
       ]
+    },
+    "PlantDiagnosis": {
+      "title": "PlantDiagnosis",
+      "type": "object",
+      "description": "Represents the AI's diagnosis of a plant's health from an image.",
+      "properties": {
+        "identification": {
+          "type": "object",
+          "properties": {
+            "isPlant": {
+              "type": "boolean",
+              "description": "Whether or not the input is a plant."
+            },
+            "commonName": {
+              "type": "string",
+              "description": "The name of the identified plant."
+            },
+            "latinName": {
+              "type": "string",
+              "description": "The Latin name of the identified plant."
+            }
+          },
+          "required": ["isPlant", "commonName", "latinName"]
+        },
+        "diagnosis": {
+          "type": "object",
+          "properties": {
+            "isHealthy": {
+              "type": "boolean",
+              "description": "Whether or not the plant is healthy."
+            },
+            "diagnosis": {
+              "type": "string",
+              "description": "The diagnosis of the plant's health."
+            }
+          },
+          "required": ["isHealthy", "diagnosis"]
+        }
+      }
     }
   },
   "auth": {

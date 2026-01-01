@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Leaf, LogOut, User as UserIcon, Tractor, Home } from 'lucide-react';
+import { Leaf, LogOut, User as UserIcon, Tractor, Home, ScanSearch } from 'lucide-react';
 import { Button } from './ui/button';
 import { useAuth, useUser } from '@/firebase';
 import {
@@ -52,6 +52,12 @@ export default function Header() {
             <Link href="/">
               <Tractor className="mr-2 h-4 w-4" />
               <span>Farmer Dashboard</span>
+            </Link>
+          </Button>
+          <Button variant="ghost" asChild>
+            <Link href="/diagnose">
+              <ScanSearch className="mr-2 h-4 w-4" />
+              <span>Crop Diagnosis</span>
             </Link>
           </Button>
           <Button variant="ghost" asChild>

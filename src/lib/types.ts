@@ -22,3 +22,15 @@ export interface Farmer {
     name: string;
     registrationDate: string;
 }
+
+export interface PlantDiagnosis {
+  identification: {
+    isPlant: boolean;
+    commonName: string;
+    latinName: string;
+  };
+  diagnosis: {
+    isHealthy: boolean;
+    diagnosis: string;
+  };
+}
