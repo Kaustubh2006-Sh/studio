@@ -13,13 +13,13 @@ import { Badge } from "./ui/badge";
 import { TrendingUp, TrendingDown } from "lucide-react";
 
 const marketData = [
-  { commodity: 'Wheat', price: 20060, change: 200, changePercent: 1.01, region: 'India' },
-  { commodity: 'Corn', price: 14440, change: -100, changePercent: -0.69, region: 'India' },
-  { commodity: 'Soybeans', price: 44000, change: 460, changePercent: 1.06, region: 'India' },
-  { commodity: 'Rice', price: 32016, change: -248, changePercent: -0.77, region: 'India' },
-  { commodity: 'Cotton', price: 6824, change: 36, changePercent: 0.53, region: 'India' },
-  { commodity: 'Tomatoes', price: 96, change: 4, changePercent: 4.35, region: 'India' },
-  { commodity: 'Potatoes', price: 64, change: -1.6, changePercent: -2.44, region: 'India' },
+  { commodity: 'Wheat', price: 24, change: 0.5, changePercent: 2.13, region: 'India' },
+  { commodity: 'Corn', price: 22, change: -0.2, changePercent: -0.9, region: 'India' },
+  { commodity: 'Soybeans', price: 45, change: 1.2, changePercent: 2.74, region: 'India' },
+  { commodity: 'Rice (Paddy)', price: 22.5, change: -0.5, changePercent: -2.17, region: 'India' },
+  { commodity: 'Cotton', price: 70, change: 1.5, changePercent: 2.19, region: 'India' },
+  { commodity: 'Tomatoes', price: 25, change: 2, changePercent: 8.7, region: 'India' },
+  { commodity: 'Potatoes', price: 20, change: -1, changePercent: -4.76, region: 'India' },
 ];
 
 export default function MarketPrices() {
@@ -27,7 +27,7 @@ export default function MarketPrices() {
     <Card className="max-w-4xl mx-auto">
         <CardHeader>
             <CardTitle>Commodity Prices</CardTitle>
-            <CardDescription>All prices are per metric ton unless otherwise specified.</CardDescription>
+            <CardDescription>All prices are per kilogram (kg) based on recent average market rates.</CardDescription>
         </CardHeader>
         <CardContent>
             <Table>
@@ -35,7 +35,7 @@ export default function MarketPrices() {
                     <TableRow>
                     <TableHead>Commodity</TableHead>
                     <TableHead>Region</TableHead>
-                    <TableHead className="text-right">Price (INR)</TableHead>
+                    <TableHead className="text-right">Price (INR/kg)</TableHead>
                     <TableHead className="text-right">Change</TableHead>
                     </TableRow>
                 </TableHeader>
