@@ -1,0 +1,92 @@
+/**
+ * This ruleset enforces a strict user-ownership model for a farm-to-table supply chain application.
+ *
+ * Core Philosophy:
+ * The security model is built on the principle that farmers have exclusive control over their own data.
+ * A farmer can manage their profile and the crop batches they create, but they cannot see or interact
+ * with any data belonging to other farmers. This ensures data privacy and integrity.
+ *
+ * Data Structure:
+ * All user-specific data is nested under a path corresponding to their unique Firebase Auth UID.
+ *   - /farmers/{farmerId}: Stores the public profile for a specific farmer.
+ *   - /farmers/{farmerId}/batches/{batchId}: Stores the crop batches created by that farmer.
+ * This hierarchical structure allows for simple, performant, and secure path-based authorization.
+ *
+ * Key Security Decisions:
+ * - Farmer Listing Disabled: Listing the top-level `/farmers` collection is explicitly forbidden to
+ *   protect user privacy and prevent enumeration of all registered farmers.
+ * - Strict Ownership: All create, update, and delete operations are restricted to the authenticated
+ *   owner of the data.
+ * - Path-based Security: Rules rely on the `{farmerId}` wildcard in the path, ensuring that a user's
+ *   permissions are confined to their own data tree. This avoids costly and complex lookups.
+ *
+ * Denormalization for Authorization:
+ * The data structure inherently supports authorization through its path (`/farmers/{farmerId}/...`).
+ * Additionally, each `Batch` document contains a denormalized `farmerId` field. The rules validate
+ * on creation that this field matches the `farmerId` in the path, creating a robust and immutable
+ * link that simplifies ownership checks for any potential future use cases.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for improved readability and reusability.
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the primary function for verifying document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    /**
+     * Checks for ownership on an existing document. Used for update and delete
+     * operations to prevent acting on non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Rules for farmer profile documents. Each farmer manages their own profile.
+     * @path /farmers/{farmerId}
+     * @allow A signed-in farmer (UID 'farmer123') creating their own profile document. (create)
+     * @allow An existing farmer (UID 'farmer123') reading their own profile. (get)
+     * @deny An anonymous user trying to list all farmer profiles. (list)
+     * @deny A signed-in farmer ('farmer456') trying to update another farmer's profile ('farmer123'). (update)
+     * @principle Restricts access to a user's own data tree and enforces self-creation of profiles.
+     */
+    match /farmers/{farmerId} {
+      allow get: if isOwner(farmerId);
+      allow list: if false;
+      allow create: if isOwner(farmerId) && request.resource.data.id == farmerId;
+      allow update: if isExistingOwner(farmerId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(farmerId);
+
+      /**
+       * @description Rules for the batches subcollection, owned by a specific farmer.
+       * @path /farmers/{farmerId}/batches/{batchId}
+       * @allow A farmer ('farmer123') creating a new batch under their own profile. (create)
+       * @allow A farmer ('farmer123') listing all batches they have created. (list)
+       * @deny A farmer ('farmer456') trying to read a batch belonging to another farmer ('farmer123'). (get)
+       * @deny A farmer ('farmer123') trying to update a batch with a mismatched `farmerId` field. (update)
+       * @principle Enforces document ownership for all operations and validates relational integrity.
+       */
+      match /batches/{batchId} {
+        allow get: if isOwner(farmerId);
+        allow list: if isOwner(farmerId);
+        allow create: if isOwner(farmerId) && request.resource.data.farmerId == farmerId;
+        allow update: if isExistingOwner(farmerId) && request.resource.data.farmerId == resource.data.farmerId;
+        allow delete: if isExistingOwner(farmerId);
+      }
+    }
+  }
+}

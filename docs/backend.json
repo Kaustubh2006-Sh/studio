@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "Batch": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Batch",
+      "type": "object",
+      "description": "Represents a batch of crops and its journey through the supply chain.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the batch.",
+          "format": "uuid"
+        },
+        "farmerId": {
+          "type": "string",
+          "description": "Reference to the Farmer who created this batch. (Relationship: Farmer 1:N Batch)"
+        },
+        "cropName": {
+          "type": "string",
+          "description": "The name of the crop."
+        },
+        "harvestDate": {
+          "type": "string",
+          "description": "The date the crop was harvested.",
+          "format": "date-time"
+        },
+        "farmLocation": {
+          "type": "string",
+          "description": "Geographical location of the farm where the crop was harvested (e.g., latitude/longitude)."
+        },
+        "qualityGrade": {
+          "type": "string",
+          "description": "The quality grade assigned to the crop."
+        },
+        "logs": {
+          "type": "array",
+          "description": "An array of log entries representing the batch's journey.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "farmerId",
+        "cropName",
+        "harvestDate",
+        "farmLocation",
+        "qualityGrade",
+        "logs"
+      ]
+    },
+    "LogEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LogEntry",
+      "type": "object",
+      "description": "Represents a single log entry in the batch's journey.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "The status of the batch at this log entry (e.g., 'Harvested', 'In Transit', 'At Retailer')."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The timestamp of when this log entry was created.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the batch at this log entry (e.g., latitude/longitude)."
+        },
+        "signature": {
+          "type": "string",
+          "description": "Digital signature for verifying the integrity of this log entry."
+        }
+      },
+      "required": [
+        "status",
+        "timestamp",
+        "location",
+        "signature"
+      ]
+    },
+    "Farmer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Farmer",
+      "type": "object",
+      "description": "Represents a farmer who registers and creates batches.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the farmer (matches Firebase Auth UID)."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the farmer.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the farmer or the farm."
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "The date the farmer registered.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "registrationDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/farmers/{farmerId}",
+        "definition": {
+          "entityName": "Farmer",
+          "schema": {
+            "$ref": "#/backend/entities/Farmer"
+          },
+          "description": "Stores farmer profiles.  Document ID is the Firebase Auth UID. This enables path-based ownership for security rules.",
+          "params": [
+            {
+              "name": "farmerId",
+              "description": "The Firebase Auth UID of the farmer."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/farmers/{farmerId}/batches/{batchId}",
+        "definition": {
+          "entityName": "Batch",
+          "schema": {
+            "$ref": "#/backend/entities/Batch"
+          },
+          "description": "Stores batch data for each farmer. Batches are stored as a subcollection of the farmer to ensure ownership and allow secure list operations. `farmerId` is the denormalized owner. Includes denormalized 'farmerId' for authorization independence.",
+          "params": [
+            {
+              "name": "farmerId",
+              "description": "The Firebase Auth UID of the farmer (owner of the batches)."
+            },
+            {
+              "name": "batchId",
+              "description": "Unique identifier for the batch."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, DBAC, and QAPs. User registration is enabled with email and password. The `farmers` collection stores farmer profiles, keyed by their Firebase Auth UID, ensuring path-based ownership. Batches are stored in a subcollection `/farmers/{farmerId}/batches/{batchId}` to establish clear ownership and facilitate secure `list` operations. Log entries are stored directly within the `Batch` document as an array (`logs`).\n\n**Authorization Independence:** The structure is built on path-based ownership (`/farmers/{farmerId}/batches/{batchId}`), so authorization rules can rely solely on the `request.auth.uid` matching the `farmerId` without needing to read any parent documents.\n\n**QAPs (Rules are not Filters):** The path-based ownership ensures secure list operations. Rules can allow a user to list only the batches under their `farmerId`.\n\n**Denormalization:** Although less critical in this structure due to the inherent path-based ownership, if additional collaborative features were added where multiple users could interact with a Batch, the `members` map could be added directly to the `Batch` document to avoid the need for `get()` calls in rules."
+  }
+}
