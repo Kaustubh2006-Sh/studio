@@ -2,9 +2,9 @@
 
 import React, { createContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import en from './en.json';
-import es from './es.json';
+import hi from './hi.json';
 
-const translations: Record<string, any> = { en, es };
+const translations: Record<string, any> = { en, hi };
 
 export interface LanguageContextType {
   language: string;
