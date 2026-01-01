@@ -32,6 +32,25 @@ export function initializeFirebase() {
   return getSdks(getApp());
 }
 
+async function getIdToken() {
+    const auth = getAuth();
+    if (!auth.currentUser) return null;
+    return auth.currentUser.getIdToken();
+}
+
+const fetcher = (url: string, options?: any) => {
+    return getIdToken().then((idToken) => {
+        const headers = options?.headers || {};
+        if (idToken) {
+            headers['Authorization'] = `Bearer ${idToken}`;
+        }
+        return fetch(url, { ...options, headers });
+    });
+};
+
+export const authedFetch = (url: string, options?: any) => fetcher(url, options);
+
+
 export function getSdks(firebaseApp: FirebaseApp) {
   return {
     firebaseApp,

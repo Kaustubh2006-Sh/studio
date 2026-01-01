@@ -3,9 +3,41 @@
 import { z } from 'zod';
 import { createHash } from 'crypto';
 import { redirect } from 'next/navigation';
-import { mockDb } from './db';
+import { appDb } from './db';
 import type { LogEntry } from './types';
 import { analyzeBatchHistory } from '@/ai/flows/analyze-batch-history';
+import { getAuth } from 'firebase-admin/auth';
+import { headers } from 'next/headers';
+import { adminApp } from '@/firebase/admin';
+
+async function getUserId() {
+    const authorization = headers().get('Authorization');
+    if (authorization?.startsWith('Bearer ')) {
+        const idToken = authorization.split('Bearer ')[1];
+        try {
+            const decodedToken = await getAuth(adminApp).verifyIdToken(idToken);
+            return decodedToken.uid;
+        } catch (error) {
+            console.error('Error verifying token:', error);
+            return null;
+        }
+    }
+    // Fallback for anonymous users or when no token is provided
+    try {
+        const anonymousUser = await getAuth(adminApp).getUserByEmail('anonymous@example.com');
+        return anonymousUser.uid;
+    } catch (error) {
+        // For simplicity in this example, we'll return a placeholder.
+        // In a real app, you'd want more robust handling.
+        const auth = getAuth(adminApp);
+        const currentUser = auth.app.options.credential ? await auth.listUsers(1) : null;
+        if(currentUser && currentUser.users.length > 0){
+            return currentUser.users[0].uid;
+        }
+    }
+    return 'anonymous-user';
+}
+
 
 const FormSchema = z.object({
   cropName: z.string().min(2, { message: 'Crop name must be at least 2 characters.' }),
@@ -28,6 +60,13 @@ function sha256(data: string): string {
 }
 
 export async function createBatch(prevState: State, formData: FormData) {
+  const userId = await getUserId();
+  if (!userId) {
+    return {
+        message: 'Authentication Error: You must be logged in to create a batch.',
+    }
+  }
+
   const validatedFields = FormSchema.safeParse({
     cropName: formData.get('cropName'),
     farmLocation: formData.get('farmLocation'),
@@ -43,8 +82,7 @@ export async function createBatch(prevState: State, formData: FormData) {
 
   const { cropName, farmLocation, qualityGrade } = validatedFields.data;
   const harvestDate = new Date();
-  const batchId = `BID-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-
+  
   try {
     const firstLog: Omit<LogEntry, 'signature'> = {
       status: 'Harvested',
@@ -54,8 +92,7 @@ export async function createBatch(prevState: State, formData: FormData) {
     
     const signature = sha256('genesis_block' + JSON.stringify(firstLog));
 
-    await mockDb.createBatch(batchId, {
-      id: batchId,
+    const newBatch = await appDb.createBatch(userId, {
       cropName,
       harvestDate: harvestDate.toISOString(),
       farmLocation,
@@ -63,19 +100,20 @@ export async function createBatch(prevState: State, formData: FormData) {
       logs: [{ ...firstLog, signature }],
     });
 
+    redirect(`/?batchId=${newBatch.id}`);
+
   } catch (error) {
+    console.error(error);
     return {
       message: 'Database Error: Failed to Create Batch.',
     };
   }
-
-  redirect(`/?batchId=${batchId}`);
 }
 
 export async function getBatch(batchId: string) {
     if (!batchId) return null;
     try {
-        const batch = await mockDb.getBatch(batchId);
+        const batch = await appDb.getBatch(batchId);
         return batch;
     } catch (error) {
         console.error('Database Error:', error);

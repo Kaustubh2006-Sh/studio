@@ -49,8 +49,7 @@ export default function FarmerDashboard() {
               <SelectContent>
                 <SelectItem value="Premium">Premium</SelectItem>
                 <SelectItem value="Grade A">Grade A</SelectItem>
-                <SelectItem value="Grade B">Grade B</
-                SelectItem>
+                <SelectItem value="Grade B">Grade B</SelectItem>
               </SelectContent>
             </Select>
             {state.errors?.qualityGrade && <p className="text-sm text-destructive">{state.errors.qualityGrade[0]}</p>}

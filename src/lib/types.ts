@@ -7,9 +7,17 @@ export interface LogEntry {
 
 export interface Batch {
   id: string;
+  farmerId: string;
   cropName: string;
   harvestDate: string;
   farmLocation: string;
   qualityGrade: string;
   logs: LogEntry[];
+}
+
+export interface Farmer {
+    id: string; // Firebase Auth UID
+    email: string;
+    name: string;
+    registrationDate: string;
 }
