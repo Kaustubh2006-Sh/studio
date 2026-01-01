@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { createBatch, type State } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,7 +20,7 @@ function SubmitButton() {
 
 export default function FarmerDashboard() {
   const initialState: State = { message: null, errors: {} };
-  const [state, dispatch] = useFormState(createBatch, initialState);
+  const [state, dispatch] = useActionState(createBatch, initialState);
 
   return (
     <Card className="w-full max-w-lg mx-auto bg-card/80 backdrop-blur-sm border-2 border-primary/20 shadow-lg">
