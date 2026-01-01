@@ -4,30 +4,47 @@ import { z } from 'zod';
 import { createHash } from 'crypto';
 import { redirect } from 'next/navigation';
 import { appDb } from './db';
-import type { LogEntry } from './types';
+import type { LogEntry, Farmer } from './types';
 import { analyzeBatchHistory } from '@/ai/flows/analyze-batch-history';
 import { getAuth } from 'firebase-admin/auth';
 import { adminApp } from '@/firebase/admin';
 import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
+
+async function getUserIdFromSessionCookie(): Promise<string | null> {
+    const sessionCookie = cookies().get('__session')?.value;
+    if (!sessionCookie) {
+        return null;
+    }
+    try {
+        const decodedToken = await getAuth(adminApp).verifySessionCookie(sessionCookie, true);
+        return decodedToken.uid;
+    } catch (error) {
+        console.error('Error verifying session cookie:', error);
+        return null;
+    }
+}
 
 async function getUserId() {
-    // In a real app, you would get the user ID from the session.
-    // For this example, we'll simulate it.
-    try {
-        const auth = getAuth(adminApp);
-        // This is a simplified way to get *a* user. In a real app, you'd use the session token.
-        const userList = await auth.listUsers(1);
-        if (userList.users.length > 0) {
-            return userList.users[0].uid;
+    const uid = await getUserIdFromSessionCookie();
+    if (uid) return uid;
+
+    // Fallback for local development or if auth fails
+    if (process.env.NODE_ENV !== 'production') {
+        try {
+            const auth = getAuth(adminApp);
+            const userList = await auth.listUsers(1);
+            if (userList.users.length > 0) {
+                return userList.users[0].uid;
+            }
+            const anonUser = await auth.createUser({});
+            return anonUser.uid;
+        } catch (error) {
+            console.error("Failed to get user:", error);
+            return 'local-dev-user';
         }
-        // Create an anonymous user if none exist for demo purposes
-        const anonUser = await auth.createUser({});
-        return anonUser.uid;
-    } catch (error) {
-        console.error("Failed to get user:", error);
-        // Fallback for local development or if auth fails
-        return 'local-dev-user';
     }
+    return null;
 }
 
 
@@ -105,9 +122,8 @@ export async function createBatch(prevState: State, formData: FormData) {
 export async function getBatch(batchId: string) {
     if (!batchId) return null;
     try {
-        // We need to find which farmer this batch belongs to.
-        // In a real multi-tenant app, this would require a more complex lookup.
-        // For this example, we'll assume we can get it, but this is not scalable.
+        // This is not scalable, as it queries all farmers' batches.
+        // For a real multi-tenant app, this should be a direct lookup or have farmer context.
         const batch = await appDb.getBatch(batchId);
         return batch;
     } catch (error) {
@@ -158,4 +174,18 @@ export async function uploadImage(formData: FormData) {
     console.error('Failed to update batch image:', error);
     return { error: 'Failed to save image URL to database.' };
   }
+}
+
+export async function getCurrentFarmer(): Promise<Farmer | null> {
+    const userId = await getUserId();
+    if (!userId) {
+        return null;
+    }
+    try {
+        const farmer = await appDb.getFarmer(userId);
+        return farmer;
+    } catch (error) {
+        console.error('Failed to get current farmer:', error);
+        return null;
+    }
 }

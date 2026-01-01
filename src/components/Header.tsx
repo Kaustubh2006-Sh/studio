@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Leaf, LogOut, User as UserIcon, Tractor } from 'lucide-react';
+import { Leaf, LogOut, User as UserIcon, Tractor, Home } from 'lucide-react';
 import { Button } from './ui/button';
 import { useAuth, useUser } from '@/firebase';
 import {
@@ -15,7 +15,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { getAuth } from 'firebase/auth';
 
-function getInitials(name: string | null | undefined) {
+export function getInitials(name: string | null | undefined) {
     if (!name) return '??';
     const names = name.split(' ');
     if (names.length > 1) {
@@ -42,6 +42,12 @@ export default function Header() {
           <span className="font-headline">VeriFarm</span>
         </Link>
         <nav className="flex items-center gap-4">
+           <Button variant="ghost" size="icon" asChild>
+            <Link href="/">
+              <Home className="h-5 w-5" />
+              <span className="sr-only">Home</span>
+            </Link>
+          </Button>
           <Button variant="ghost" asChild>
             <Link href="/">
               <Tractor className="mr-2 h-4 w-4" />
@@ -73,6 +79,13 @@ export default function Header() {
                     </p>
                   </div>
                 </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/profile">
+                    <UserIcon className="mr-2 h-4 w-4" />
+                    <span>Profile</span>
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleSignOut}>
                   <LogOut className="mr-2 h-4 w-4" />
