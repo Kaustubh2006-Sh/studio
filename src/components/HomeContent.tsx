@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
+import WeatherForecast from './WeatherForecast';
 
 export default function HomeContent() {
   const searchParams = useSearchParams();
@@ -25,7 +26,12 @@ export default function HomeContent() {
         return <QrCodeDisplay batchId={batchId} />;
     }
     if (user) {
-      return <FarmerDashboard />;
+      return (
+        <div className="space-y-8">
+            <WeatherForecast />
+            <FarmerDashboard />
+        </div>
+      );
     }
     return (
         <div className="text-center">
