@@ -7,35 +7,27 @@ import { appDb } from './db';
 import type { LogEntry } from './types';
 import { analyzeBatchHistory } from '@/ai/flows/analyze-batch-history';
 import { getAuth } from 'firebase-admin/auth';
-import { headers } from 'next/headers';
 import { adminApp } from '@/firebase/admin';
+import { revalidatePath } from 'next/cache';
 
 async function getUserId() {
-    const authorization = headers().get('Authorization');
-    if (authorization?.startsWith('Bearer ')) {
-        const idToken = authorization.split('Bearer ')[1];
-        try {
-            const decodedToken = await getAuth(adminApp).verifyIdToken(idToken);
-            return decodedToken.uid;
-        } catch (error) {
-            console.error('Error verifying token:', error);
-            return null;
-        }
-    }
-    // Fallback for anonymous users or when no token is provided
+    // In a real app, you would get the user ID from the session.
+    // For this example, we'll simulate it.
     try {
-        const anonymousUser = await getAuth(adminApp).getUserByEmail('anonymous@example.com');
-        return anonymousUser.uid;
-    } catch (error) {
-        // For simplicity in this example, we'll return a placeholder.
-        // In a real app, you'd want more robust handling.
         const auth = getAuth(adminApp);
-        const currentUser = auth.app.options.credential ? await auth.listUsers(1) : null;
-        if(currentUser && currentUser.users.length > 0){
-            return currentUser.users[0].uid;
+        // This is a simplified way to get *a* user. In a real app, you'd use the session token.
+        const userList = await auth.listUsers(1);
+        if (userList.users.length > 0) {
+            return userList.users[0].uid;
         }
+        // Create an anonymous user if none exist for demo purposes
+        const anonUser = await auth.createUser({});
+        return anonUser.uid;
+    } catch (error) {
+        console.error("Failed to get user:", error);
+        // Fallback for local development or if auth fails
+        return 'local-dev-user';
     }
-    return 'anonymous-user';
 }
 
 
@@ -113,6 +105,9 @@ export async function createBatch(prevState: State, formData: FormData) {
 export async function getBatch(batchId: string) {
     if (!batchId) return null;
     try {
+        // We need to find which farmer this batch belongs to.
+        // In a real multi-tenant app, this would require a more complex lookup.
+        // For this example, we'll assume we can get it, but this is not scalable.
         const batch = await appDb.getBatch(batchId);
         return batch;
     } catch (error) {
@@ -136,5 +131,31 @@ export async function getAiAnalysis(batchHistory: LogEntry[]) {
   } catch (error) {
     console.error("AI analysis failed:", error);
     return "Could not retrieve AI analysis at this time.";
+  }
+}
+
+export async function uploadImage(formData: FormData) {
+  const image = formData.get('image') as File;
+  const batchId = formData.get('batchId') as string;
+  const userId = await getUserId();
+
+  if (!image || !batchId || !userId) {
+    return { error: 'Missing required fields.' };
+  }
+
+  // In a real app, you would upload this to a storage service (e.g., Firebase Storage)
+  // and get a public URL. For this example, we'll just simulate it.
+  console.log(`Simulating upload for image: ${image.name} for batch ${batchId}`);
+  
+  // We'll use a placeholder image service.
+  const imageUrl = `https://placehold.co/600x400?text=Crop+Photo\\nBatch:${batchId.substring(0, 6)}`;
+  
+  try {
+    await appDb.updateBatchImage(userId, batchId, imageUrl);
+    revalidatePath(`/trace/${batchId}`);
+    return { success: true, imageUrl };
+  } catch (error) {
+    console.error('Failed to update batch image:', error);
+    return { error: 'Failed to save image URL to database.' };
   }
 }

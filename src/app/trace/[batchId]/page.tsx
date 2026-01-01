@@ -3,6 +3,7 @@ import ProductTimeline from '@/components/ProductTimeline';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { notFound } from 'next/navigation';
 import AiAnalysis from '@/components/AiAnalysis';
+import Image from 'next/image';
 
 export default async function TracePage({ params }: { params: { batchId: string } }) {
   const batch = await getBatch(params.batchId);
@@ -21,7 +22,18 @@ export default async function TracePage({ params }: { params: { batchId: string 
             Harvested from {batch.farmLocation} on {new Date(batch.harvestDate).toLocaleDateString()}
           </CardDescription>
         </CardHeader>
-        <CardContent className="mt-6">
+        <CardContent className="mt-6 space-y-8">
+          {batch.imageUrl && (
+            <div className="w-full aspect-video relative rounded-lg overflow-hidden">
+                <Image 
+                    src={batch.imageUrl}
+                    alt={`Image of ${batch.cropName}`}
+                    fill
+                    className="object-cover"
+                    priority
+                />
+            </div>
+          )}
           <ProductTimeline logs={batch.logs} />
         </CardContent>
       </Card>

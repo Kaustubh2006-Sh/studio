@@ -38,6 +38,10 @@
           "items": {
             "type": "string"
           }
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the image of the crop batch."
         }
       },
       "required": [

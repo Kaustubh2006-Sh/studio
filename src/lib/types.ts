@@ -13,6 +13,7 @@ export interface Batch {
   farmLocation: string;
   qualityGrade: string;
   logs: LogEntry[];
+  imageUrl?: string;
 }
 
 export interface Farmer {
