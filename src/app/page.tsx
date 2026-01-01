@@ -1,44 +1,9 @@
 'use client'
 
-import FarmerDashboard from '@/components/FarmerDashboard';
-import QrCodeDisplay from '@/components/QrCodeDisplay';
-import { useUser } from '@/firebase';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
+import { Suspense } from 'react';
+import HomeContent from '@/components/HomeContent';
 
-export default function Home({
-  searchParams,
-}: {
-  searchParams?: { [key: string]: string | string[] | undefined };
-}) {
-  const batchId = searchParams?.batchId as string | undefined;
-  const { user, isUserLoading } = useUser();
-
-  const renderContent = () => {
-    if (isUserLoading) {
-      return (
-        <div className="flex justify-center items-center h-40">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      );
-    }
-    if (batchId) {
-        return <QrCodeDisplay batchId={batchId} />;
-    }
-    if (user) {
-      return <FarmerDashboard />;
-    }
-    return (
-        <div className="text-center">
-            <p className="mb-4">Please log in to manage your farm batches.</p>
-            <Button asChild>
-                <Link href="/login">Go to Login</Link>
-            </Button>
-        </div>
-    );
-  };
-
+export default function Home() {
   return (
     <div className="relative isolate pt-14">
       <div
@@ -63,7 +28,9 @@ export default function Home({
           </p>
         </div>
         <div className="mt-16">
-            {renderContent()}
+            <Suspense fallback={<div>Loading...</div>}>
+                <HomeContent />
+            </Suspense>
         </div>
       </div>
     </div>
