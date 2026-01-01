@@ -13,13 +13,13 @@ import { Badge } from "./ui/badge";
 import { TrendingUp, TrendingDown } from "lucide-react";
 
 const marketData = [
-  { commodity: 'Wheat', price: 250.75, change: 2.50, changePercent: 1.01, region: 'North' },
-  { commodity: 'Corn', price: 180.50, change: -1.25, changePercent: -0.69, region: 'Central' },
-  { commodity: 'Soybeans', price: 550.00, change: 5.75, changePercent: 1.06, region: 'South' },
-  { commodity: 'Rice', price: 400.20, change: -3.10, changePercent: -0.77, region: 'East' },
-  { commodity: 'Cotton', price: 85.30, change: 0.45, changePercent: 0.53, region: 'West' },
-  { commodity: 'Tomatoes', price: 1.20, change: 0.05, changePercent: 4.35, region: 'North' },
-  { commodity: 'Potatoes', price: 0.80, change: -0.02, changePercent: -2.44, region: 'Central' },
+  { commodity: 'Wheat', price: 20060, change: 200, changePercent: 1.01, region: 'India' },
+  { commodity: 'Corn', price: 14440, change: -100, changePercent: -0.69, region: 'India' },
+  { commodity: 'Soybeans', price: 44000, change: 460, changePercent: 1.06, region: 'India' },
+  { commodity: 'Rice', price: 32016, change: -248, changePercent: -0.77, region: 'India' },
+  { commodity: 'Cotton', price: 6824, change: 36, changePercent: 0.53, region: 'India' },
+  { commodity: 'Tomatoes', price: 96, change: 4, changePercent: 4.35, region: 'India' },
+  { commodity: 'Potatoes', price: 64, change: -1.6, changePercent: -2.44, region: 'India' },
 ];
 
 export default function MarketPrices() {
@@ -35,7 +35,7 @@ export default function MarketPrices() {
                     <TableRow>
                     <TableHead>Commodity</TableHead>
                     <TableHead>Region</TableHead>
-                    <TableHead className="text-right">Price (USD)</TableHead>
+                    <TableHead className="text-right">Price (INR)</TableHead>
                     <TableHead className="text-right">Change</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -46,7 +46,7 @@ export default function MarketPrices() {
                         <TableCell>
                             <Badge variant="outline">{item.region}</Badge>
                         </TableCell>
-                        <TableCell className="text-right font-mono">${item.price.toFixed(2)}</TableCell>
+                        <TableCell className="text-right font-mono">₹{item.price.toFixed(2)}</TableCell>
                         <TableCell className="text-right">
                             <span className={`flex items-center justify-end gap-1 ${item.change > 0 ? 'text-green-600' : 'text-red-600'}`}>
                                 {item.change > 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
