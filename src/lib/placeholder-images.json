@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "farm-hero",
+      "description": "Lush green farm field under a blue sky",
+      "imageUrl": "https://images.unsplash.com/photo-1598890283065-5577e2c31661?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxmYXJtJTIwZmllbGR8ZW58MHx8fHwxNzY3MTYwMDE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "farm field"
+    }
+  ]
 }
