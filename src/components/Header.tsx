@@ -11,9 +11,14 @@ export default function Header() {
           <span className="font-headline">VeriFarm</span>
         </Link>
         <nav className="flex items-center gap-4">
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" size="icon" asChild>
             <Link href="/">
               <Home className="h-4 w-4" />
+              <span className="sr-only">Home</span>
+            </Link>
+          </Button>
+          <Button variant="ghost" asChild>
+            <Link href="/">
               <span>Farmer Dashboard</span>
             </Link>
           </Button>
