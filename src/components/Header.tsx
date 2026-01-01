@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Leaf, LogOut, User as UserIcon, Tractor, Home, ScanSearch, LineChart } from 'lucide-react';
+import { Leaf, LogOut, User as UserIcon, Tractor, Home, ScanSearch, LineChart, Languages } from 'lucide-react';
 import { Button } from './ui/button';
 import { useAuth, useUser } from '@/firebase';
 import {
@@ -11,9 +11,15 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { getAuth } from 'firebase/auth';
+import { useTranslation } from '@/language/useTranslation';
 
 export function getInitials(name: string | null | undefined) {
     if (!name) return '??';
@@ -27,6 +33,7 @@ export function getInitials(name: string | null | undefined) {
 export default function Header() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const { t, setLanguage, language } = useTranslation();
 
   const handleSignOut = () => {
     if (auth) {
@@ -39,36 +46,51 @@ export default function Header() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2 font-bold text-lg text-primary">
           <Leaf className="h-6 w-6" />
-          <span className="font-headline">VeriFarm</span>
+          <span className="font-headline">{t('title')}</span>
         </Link>
-        <nav className="flex items-center gap-4">
+        <nav className="flex items-center gap-1">
            <Button variant="ghost" size="icon" asChild>
             <Link href="/">
               <Home className="h-5 w-5" />
-              <span className="sr-only">Home</span>
+              <span className="sr-only">{t('home')}</span>
             </Link>
           </Button>
           <Button variant="ghost" asChild>
             <Link href="/">
               <Tractor className="mr-2 h-4 w-4" />
-              <span>Farmer Dashboard</span>
+              <span>{t('farmerDashboard')}</span>
             </Link>
           </Button>
           <Button variant="ghost" asChild>
             <Link href="/diagnose">
               <ScanSearch className="mr-2 h-4 w-4" />
-              <span>Crop Diagnosis</span>
+              <span>{t('cropDiagnosis')}</span>
             </Link>
           </Button>
            <Button variant="ghost" asChild>
             <Link href="/market-prices">
                 <LineChart className="mr-2 h-4 w-4" />
-                <span>Market Prices</span>
+                <span>{t('marketPrices')}</span>
             </Link>
           </Button>
           <Button variant="ghost" asChild>
-            <Link href="/ussd-sim">USSD Sim</Link>
+            <Link href="/ussd-sim">{t('ussdSim')}</Link>
           </Button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Languages className="h-5 w-5" />
+                <span className="sr-only">{t('changeLanguage')}</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuRadioGroup value={language} onValueChange={setLanguage}>
+                <DropdownMenuRadioItem value="en">English</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="es">Español</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           {isUserLoading ? (
             <div className="h-8 w-8 rounded-full bg-muted animate-pulse" />
@@ -95,13 +117,13 @@ export default function Header() {
                 <DropdownMenuItem asChild>
                   <Link href="/profile">
                     <UserIcon className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
+                    <span>{t('profile')}</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleSignOut}>
                   <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
+                  <span>{t('logOut')}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -109,7 +131,7 @@ export default function Header() {
             <Button variant="ghost" size="icon" asChild>
               <Link href="/login">
                 <UserIcon className="h-5 w-5" />
-                <span className="sr-only">Login</span>
+                <span className="sr-only">{t('login')}</span>
               </Link>
             </Button>
           )}

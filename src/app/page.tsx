@@ -2,8 +2,10 @@
 
 import { Suspense } from 'react';
 import HomeContent from '@/components/HomeContent';
+import { useTranslation } from '@/language/useTranslation';
 
 export default function Home() {
+  const { t } = useTranslation();
   return (
     <div className="relative isolate pt-14">
       <div
@@ -21,10 +23,10 @@ export default function Home() {
       <div className="mx-auto max-w-4xl py-12 sm:py-24 lg:py-32 px-6 lg:px-8">
         <div className="text-center mb-16">
           <h1 className="font-headline text-4xl font-bold tracking-tight text-primary sm:text-6xl">
-            VeriFarm
+            {t('title')}
           </h1>
           <p className="mt-6 text-lg leading-8 text-foreground/80">
-            Securing the journey from farm to fork. Create a transparent, verifiable history for your produce.
+            {t('subtitle')}
           </p>
         </div>
         <div className="mt-16">

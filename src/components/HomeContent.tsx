@@ -8,11 +8,13 @@ import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import WeatherForecast from './WeatherForecast';
+import { useTranslation } from '@/language/useTranslation';
 
 export default function HomeContent() {
   const searchParams = useSearchParams();
   const batchId = searchParams.get('batchId');
   const { user, isUserLoading } = useUser();
+  const { t } = useTranslation();
 
   const renderContent = () => {
     if (isUserLoading) {
@@ -35,9 +37,9 @@ export default function HomeContent() {
     }
     return (
         <div className="text-center">
-            <p className="mb-4">Please log in to manage your farm batches.</p>
+            <p className="mb-4">{t('pleaseLogIn')}</p>
             <Button asChild>
-                <Link href="/login">Go to Login</Link>
+                <Link href="/login">{t('goToLogin')}</Link>
             </Button>
         </div>
     );
